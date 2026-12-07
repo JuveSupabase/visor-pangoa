@@ -10,28 +10,24 @@
         body, html, #map { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; }
         .leaflet-control-layers { max-height: 80vh; overflow-y: auto; }
 
-        /* Texto "Capas" junto al ícono cuando está colapsado */
+        /* Estilo limpio para el botón con la palabra Capas */
         .leaflet-control-layers-toggle {
             width: auto !important;
-            padding: 0 12px 0 38px !important;
+            height: 36px !important;
+            padding: 0 12px 0 36px !important;
             background-position: 8px center !important;
             text-decoration: none !important;
-            color: #1f2937 !important;
-            font-weight: bold;
-            font-size: 13px;
-            display: inline-flex !important;
-            align-items: center;
-        }
-        .leaflet-control-layers-toggle::after {
-            content: "Capas";
+            color: #111827 !important;
+            font-family: Arial, sans-serif !important;
+            font-weight: bold !important;
+            font-size: 13px !important;
+            line-height: 36px !important;
+            text-indent: 0 !important;
+            display: inline-block !important;
         }
         
         /* Ajustes compactos para celulares */
         @media (max-width: 768px) {
-            .leaflet-control-layers-toggle {
-                padding-left: 42px !important;
-                background-position: 10px center !important;
-            }
             .leaflet-control-layers {
                 font-size: 12px;
                 max-width: 210px;
@@ -53,9 +49,14 @@
             maxNativeZoom: 19, maxZoom: 22, attribution: 'OpenStreetMap'
         }).addTo(map);
 
-        // Colapsa el menú automáticamente si la pantalla es de celular
         var esCelular = window.innerWidth <= 768;
         var controlCapas = L.control.layers({ "Mapa Callejero": osm }, {}, { collapsed: esCelular }).addTo(map);
+
+        // Escribe la palabra "Capas" directamente dentro del botón
+        var botonCapas = document.querySelector('.leaflet-control-layers-toggle');
+        if (botonCapas) {
+            botonCapas.innerHTML = 'Capas';
+        }
 
         function cargarGeoJSON(archivo, titulo, estilo, visiblePorDefecto) {
             fetch('datos/' + archivo)
