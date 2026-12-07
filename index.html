@@ -46,12 +46,13 @@
             color: #111827;
             border: 1px solid rgba(0,0,0,0.2);
             border-radius: 4px;
-            padding: 4px 8px;
+            padding: 5px 9px;
             font-size: 11px;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 1px 5px rgba(0,0,0,0.2);
             display: block;
+            margin-bottom: 4px;
         }
         .btn-gps.activo {
             background-color: #2563eb;
@@ -85,13 +86,13 @@
             botonCapas.innerHTML = 'Capas';
         }
 
-        // --- CONTROL DE UBICACIÓN GPS EN TIEMPO REAL ---
+        // --- CONTROL DE UBICACIÓN GPS EN LA ESQUINA INFERIOR DERECHA ---
         var marcadorGPS = null;
         var circuloGPS = null;
         var rastreando = false;
 
         var ControlGPS = L.Control.extend({
-            options: { position: 'topleft' },
+            options: { position: 'bottomright' },
             onAdd: function() {
                 var btn = L.DomUtil.create('button', 'btn-gps');
                 btn.innerHTML = '📍 Mi GPS';
