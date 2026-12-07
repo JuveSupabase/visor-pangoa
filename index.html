@@ -9,9 +9,29 @@
     <style>
         body, html, #map { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; }
         .leaflet-control-layers { max-height: 80vh; overflow-y: auto; }
+
+        /* Texto "Capas" junto al ícono cuando está colapsado */
+        .leaflet-control-layers-toggle {
+            width: auto !important;
+            padding: 0 12px 0 38px !important;
+            background-position: 8px center !important;
+            text-decoration: none !important;
+            color: #1f2937 !important;
+            font-weight: bold;
+            font-size: 13px;
+            display: inline-flex !important;
+            align-items: center;
+        }
+        .leaflet-control-layers-toggle::after {
+            content: "Capas";
+        }
         
         /* Ajustes compactos para celulares */
         @media (max-width: 768px) {
+            .leaflet-control-layers-toggle {
+                padding-left: 42px !important;
+                background-position: 10px center !important;
+            }
             .leaflet-control-layers {
                 font-size: 12px;
                 max-width: 210px;
