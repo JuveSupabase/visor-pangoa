@@ -2,12 +2,26 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Visor GIS - Agua y Saneamiento Pangoa</title>
     <link rel="stylesheet" href="leaflet.css" />
     <script src="leaflet.js"></script>
     <style>
         body, html, #map { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-        .leaflet-control-layers { max-height: 85vh; overflow-y: auto; }
+        .leaflet-control-layers { max-height: 80vh; overflow-y: auto; }
+        
+        /* Ajustes compactos para celulares */
+        @media (max-width: 768px) {
+            .leaflet-control-layers {
+                font-size: 12px;
+                max-width: 210px;
+                max-height: 55vh;
+                padding: 4px 6px;
+            }
+            .leaflet-control-layers-expanded {
+                padding: 6px 8px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -19,7 +33,9 @@
             maxNativeZoom: 19, maxZoom: 22, attribution: 'OpenStreetMap'
         }).addTo(map);
 
-        var controlCapas = L.control.layers({ "Mapa Callejero": osm }, {}, { collapsed: false }).addTo(map);
+        // Colapsa el menú automáticamente si la pantalla es de celular
+        var esCelular = window.innerWidth <= 768;
+        var controlCapas = L.control.layers({ "Mapa Callejero": osm }, {}, { collapsed: esCelular }).addTo(map);
 
         function cargarGeoJSON(archivo, titulo, estilo, visiblePorDefecto) {
             fetch('datos/' + archivo)
