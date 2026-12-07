@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Visor GIS - Agua y Saneamiento Pangoa</title>
+    <link rel="stylesheet" href="https://unpkg.com" />
+    <script src="https://unpkg.com"></script>
+    <style>
+        body, html, #map { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        .leaflet-control-layers { max-height: 85vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script>
+        var map = L.map('map').setView([-11.4285, -74.4875], 16);
+
+        var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxNativeZoom: 19, maxZoom: 22, attribution: 'OpenStreetMap'
+        }).addTo(map);
+
+        var controlCapas = L.control.layers({ "Mapa Callejero": osm }, {}, { collapsed: false }).addTo(map);
+
+        function cargarGeoJSON(archivo, titulo, estilo, visiblePorDefecto) {
+            fetch('datos/' + archivo)
+                .then(res => res.json())
+                .then(data => {
+                    var capa = L.geoJSON(data, {
+                        style: estilo,
+                        pointToLayer: function(feature, latlng) {
+                            return L.circleMarker(latlng, estilo);
+                        },
+                        onEachFeature: function(feature, layer) {
+                            if (feature.properties) {
+                                var html = '<b>' + titulo + '</b><br><hr style="margin:4px 0;">';
+                                for (var k in feature.properties) {
+                                    if (feature.properties[k] !== null) {
+                                        html += '<b>' + k + ':</b> ' + feature.properties[k] + '<br>';
+                                    }
+                                }
+                                layer.bindPopup(html);
+                            }
+                        }
+                    });
+                    if (visiblePorDefecto) capa.addTo(map);
+                    controlCapas.addOverlay(capa, titulo);
+                });
+        }
+
+        cargarGeoJSON('sectores.geojson', 'Sectores', { color: '#666', weight: 2, fillOpacity: 0.1 }, false);
+        cargarGeoJSON('manzanas.geojson', 'Manzanas', { color: '#888', weight: 1, fillColor: '#FFF7BC', fillOpacity: 0.35 }, true);
+        cargarGeoJSON('lotes.geojson', 'Lotes', { color: '#aaa', weight: 0.5, fillOpacity: 0.1 }, false);
+        cargarGeoJSON('redesagua.geojson', 'Redes de Agua', { color: '#0066FF', weight: 3 }, true);
+        cargarGeoJSON('acometidaap.geojson', 'Acometidas Agua', { color: '#38BDF8', weight: 1.5 }, false);
+        cargarGeoJSON('cajamedidor.geojson', 'Cajas de Medidor', { radius: 4, fillColor: '#0284C7', color: '#fff', weight: 1, fillOpacity: 1 }, false);
+        cargarGeoJSON('camarasapt.geojson', 'Cámaras APT', { radius: 6, fillColor: '#1D4ED8', color: '#fff', weight: 1.5, fillOpacity: 1 }, false);
+        cargarGeoJSON('hidrantes.geojson', 'Hidrantes', { radius: 6, fillColor: '#E31A1C', color: '#fff', weight: 1.5, fillOpacity: 1 }, true);
+        cargarGeoJSON('valvulas.geojson', 'Válvulas', { radius: 5, fillColor: '#33A02C', color: '#fff', weight: 1.5, fillOpacity: 1 }, true);
+        cargarGeoJSON('colectores.geojson', 'Colectores', { color: '#D95F02', weight: 3 }, true);
+        cargarGeoJSON('acometidasas.geojson', 'Acometidas Alcantarillado', { color: '#FDBA74', weight: 1.5 }, false);
+        cargarGeoJSON('cajaregistro.geojson', 'Cajas de Registro', { radius: 4, fillColor: '#B45309', color: '#fff', weight: 1, fillOpacity: 1 }, false);
+        cargarGeoJSON('buzon.geojson', 'Buzones', { radius: 5, fillColor: '#8C510A', color: '#fff', weight: 1.5, fillOpacity: 1 }, false);
+    </script>
+</body>
+</html>
