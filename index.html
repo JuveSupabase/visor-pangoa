@@ -39,8 +39,25 @@
         .leaflet-touch .leaflet-control-layers {
             border-width: 1px !important;
         }
+
+        /* Estilo del botón GPS */
+        .btn-gps {
+            background-color: #ffffff;
+            color: #111827;
+            border: 1px solid rgba(0,0,0,0.2);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+            display: block;
+        }
+        .btn-gps.activo {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
         
-        /* Ajustes compactos cuando el menú se abre en celulares */
         @media (max-width: 768px) {
             .leaflet-control-layers-expanded {
                 font-size: 11px;
@@ -68,6 +85,67 @@
             botonCapas.innerHTML = 'Capas';
         }
 
+        // --- CONTROL DE UBICACIÓN GPS EN TIEMPO REAL ---
+        var marcadorGPS = null;
+        var circuloGPS = null;
+        var rastreando = false;
+
+        var ControlGPS = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function() {
+                var btn = L.DomUtil.create('button', 'btn-gps');
+                btn.innerHTML = '📍 Mi GPS';
+                btn.title = 'Ubicar mi posición en tiempo real';
+                L.DomEvent.disableClickPropagation(btn);
+
+                btn.onclick = function() {
+                    if (!rastreando) {
+                        btn.innerHTML = '⏳ Buscando...';
+                        map.locate({ setView: true, maxZoom: 19, watch: true, enableHighAccuracy: true });
+                        rastreando = true;
+                    } else {
+                        map.stopLocate();
+                        if (marcadorGPS) { map.removeLayer(marcadorGPS); marcadorGPS = null; }
+                        if (circuloGPS) { map.removeLayer(circuloGPS); circuloGPS = null; }
+                        btn.classList.remove('activo');
+                        btn.innerHTML = '📍 Mi GPS';
+                        rastreando = false;
+                    }
+                };
+                return btn;
+            }
+        });
+        map.addControl(new ControlGPS());
+
+        map.on('locationfound', function(e) {
+            var btn = document.querySelector('.btn-gps');
+            if (btn) {
+                btn.classList.add('activo');
+                btn.innerHTML = '📍 GPS Activo';
+            }
+            var radio = Math.round(e.accuracy);
+            if (!marcadorGPS) {
+                marcadorGPS = L.circleMarker(e.latlng, {
+                    radius: 7, fillColor: '#2563eb', color: '#ffffff', weight: 2, fillOpacity: 1
+                }).addTo(map).bindPopup('<b>Tu ubicación actual</b><br>Precisión: ±' + radio + ' metros').openPopup();
+
+                circuloGPS = L.circle(e.latlng, {
+                    radius: e.accuracy, color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.15, weight: 1
+                }).addTo(map);
+            } else {
+                marcadorGPS.setLatLng(e.latlng).setPopupContent('<b>Tu ubicación actual</b><br>Precisión: ±' + radio + ' metros');
+                circuloGPS.setLatLng(e.latlng).setRadius(e.accuracy);
+            }
+        });
+
+        map.on('locationerror', function(e) {
+            alert('No se pudo obtener tu ubicación GPS. Verifica que diste permiso de ubicación al navegador.');
+            var btn = document.querySelector('.btn-gps');
+            if (btn) { btn.classList.remove('activo'); btn.innerHTML = '📍 Mi GPS'; }
+            rastreando = false;
+        });
+
+        // --- CARGA DE CAPAS DE PANGOA ---
         function cargarGeoJSON(archivo, titulo, estilo, visiblePorDefecto) {
             fetch('datos/' + archivo)
                 .then(res => res.json())
